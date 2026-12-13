@@ -1,16 +1,32 @@
-from uuid import UUID
 from typing import Literal
+from uuid import UUID
+
 from pydantic_settings import BaseSettings
+
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "B2B WMS Platform API"
     DATABASE_URL: str = "postgresql://admin:password@localhost:5432/wms_db"
     PUBLIC_WEB_BASE_URL: str = "http://localhost:3000"
 
+    # 배포 프론트 오리진. 쉼표로 여러 개 지정한다.
+    CORS_ALLOWED_ORIGINS: str = ""
+
+    @property
+    def cors_allowed_origins(self) -> list[str]:
+        """로컬 개발 오리진과 환경변수로 주입된 배포 오리진을 합쳐 반환한다."""
+        local_origins = [
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3001",
+        ]
+        deployed = [origin.strip() for origin in self.CORS_ALLOWED_ORIGINS.split(",") if origin.strip()]
+        # 순서를 유지하며 중복 제거
+        return list(dict.fromkeys(local_origins + deployed))
+
     # 검수 이미지 조회에 허용할 CloudFront 배포 도메인과 객체 경로
-    CLOUDFRONT_IMAGE_BASE_URL: str = (
-        "https://d3j61tpuly7r0p.cloudfront.net"
-    )
+    CLOUDFRONT_IMAGE_BASE_URL: str = "https://d3j61tpuly7r0p.cloudfront.net"
     CLOUDFRONT_IMAGE_PATH_PREFIX: str = "/uploads/"
 
     CHROMA_SERVER_HOST: str = "localhost"
@@ -37,13 +53,13 @@ class Settings(BaseSettings):
 
     # 안전재고 부족 AUTO_PO 배치가 생성할 관리자 추천안의 테넌트
     AUTO_PO_TENANT_ID: UUID | None = None
-    
+
     # AWS, Supabase or other config can be added here
-    
+
     # JWT 설정
     JWT_SECRET_KEY: str = "local-development-secret-key"
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30 #현재는 30분 설정
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 30  # 현재는 30분 설정
 
     # Refresh Token 설정
     # 개발 환경에서는 HTTP 접속을 위해 False,
@@ -95,8 +111,10 @@ class Settings(BaseSettings):
 
     # WMS API 요청 제한 시간
     WMS_REQUEST_TIMEOUT_SECONDS: float = 10.0
+
     class Config:
         env_file = ".env"
         extra = "ignore"
+
 
 settings = Settings()
