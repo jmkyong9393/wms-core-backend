@@ -3,9 +3,9 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 from app.models.wms import BookCategory, ConditionGrade
-from app.domains.pricing.schemas.pricing import PricingRecommendationResponse
-from app.domains.pricing.dynamic_pricing_service import execute_dynamic_pricing
-from app.domains.pricing.pricing_context_service import (
+from app.schemas.pricing import PricingRecommendationResponse
+from app.services.dynamic_pricing_service import execute_dynamic_pricing
+from app.services.pricing_context_service import (
     DynamicPricingContext,
     DynamicPricingResult,
 )
@@ -40,15 +40,17 @@ def test_execute_dynamic_pricing_builds_agent_request_and_saves_result(
         return_value=PricingRecommendationResponse(
             final_price=15300,
             discount_rate=15,
-            pricing_reason=("도서 상태와 카테고리 수요를 반영한 가격입니다."),
+            pricing_reason=(
+                "도서 상태와 카테고리 수요를 반영한 가격입니다."
+            ),
         )
     )
     monkeypatch.setattr(
-        "app.domains.pricing.dynamic_pricing_service.get_dynamic_pricing_context",
+        "app.services.dynamic_pricing_service.get_dynamic_pricing_context",
         get_context,
     )
     monkeypatch.setattr(
-        "app.domains.pricing.dynamic_pricing_service.apply_dynamic_pricing_result",
+        "app.services.dynamic_pricing_service.apply_dynamic_pricing_result",
         save_result,
     )
     session = Mock()
@@ -85,11 +87,11 @@ def test_execute_dynamic_pricing_does_not_manage_transaction(monkeypatch):
         condition_grade=ConditionGrade.MINT,
     )
     monkeypatch.setattr(
-        "app.domains.pricing.dynamic_pricing_service.get_dynamic_pricing_context",
+        "app.services.dynamic_pricing_service.get_dynamic_pricing_context",
         Mock(return_value=context),
     )
     monkeypatch.setattr(
-        "app.domains.pricing.dynamic_pricing_service.apply_dynamic_pricing_result",
+        "app.services.dynamic_pricing_service.apply_dynamic_pricing_result",
         Mock(
             return_value=DynamicPricingResult(
                 inventory_used_item_id=context.inventory_used_item_id,
@@ -110,7 +112,9 @@ def test_execute_dynamic_pricing_does_not_manage_transaction(monkeypatch):
             return_value=PricingRecommendationResponse(
                 final_price=18000,
                 discount_rate=10,
-                pricing_reason=("도서 상태와 카테고리 수요를 반영한 가격입니다."),
+                pricing_reason=(
+                    "도서 상태와 카테고리 수요를 반영한 가격입니다."
+                ),
             )
         ),
     )

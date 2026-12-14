@@ -1,4 +1,4 @@
-from app.domains.books.books import (
+from app.api.routes.books import (
     BookRegistrationRequest,
     BookRegistrationResponse,
 )

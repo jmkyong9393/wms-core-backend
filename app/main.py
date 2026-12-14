@@ -2,21 +2,33 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+
+
+from app.api.routes import (
+    admin,
+    admin_users,
+    auth,
+    books,
+    certificates,
+    db,
+    inbound,
+    inspection_inventory,
+    inspections,
+    lpn,
+    restock,
+    inventory,
+    mock,
+    notifications,
+    orders,
+    outbound,
+    pricing,
+    rejected_items,
+    stream,
+    used_inbound,
+)
 from app.core.config import settings
 from app.core.database import initialize_application_data
 from app.core.exceptions import AppException
-from app.domains.admin import admin
-from app.domains.auth import admin_users, auth
-from app.domains.books import books, certificates
-from app.domains.dev import db, mock
-from app.domains.inbound import inbound, used_inbound
-from app.domains.inspections import inspections, stream
-from app.domains.inventory import inspection_inventory, inventory, rejected_items
-from app.domains.lpn import lpn
-from app.domains.notifications import notifications
-from app.domains.orders import orders, outbound
-from app.domains.pricing import pricing
-from app.domains.restock import restock
 
 WMS_OPENAPI_TAGS = [
     {
@@ -33,7 +45,10 @@ WMS_OPENAPI_TAGS = [
     },
     {
         "name": "Inspections",
-        "description": ("중고·반품 도서의 AI 검수 요청, 상태 조회, 재검수 및 관리자 HITL 판정 API"),
+        "description": (
+            "중고·반품 도서의 AI 검수 요청, 상태 조회, 재검수 및 "
+            "관리자 HITL 판정 API"
+        ),
     },
     {
         "name": "LPN",
@@ -59,7 +74,10 @@ WMS_OPENAPI_TAGS = [
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    description=("B2B WMS의 도서 조회, 입고, 통합 재고 조회, 주문 및 동시성 제어 출고 API를 제공합니다."),
+    description=(
+        "B2B WMS의 도서 조회, 입고, 통합 재고 조회, 주문 및 "
+        "동시성 제어 출고 API를 제공합니다."
+    ),
     openapi_tags=WMS_OPENAPI_TAGS,
 )
 
@@ -78,22 +96,23 @@ async def app_exception_handler(
         headers=exc.headers,
     )
 
-
 app.add_middleware(
     CORSMiddleware,
-    # 배포 오리진은 코드가 아니라 CORS_ALLOWED_ORIGINS 환경변수로 주입한다.
-    # allow_credentials=True 라 와일드카드는 쓸 수 없다(브라우저가 거부).
-    allow_origins=settings.cors_allowed_origins,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+        # 이후 실제 프론트 URL 추가는 여기에!
+    ],   
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-
 @app.on_event("startup")
 def on_startup():
     initialize_application_data()
-
 
 # 인증 및 관리자 API
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Auth"])
@@ -128,22 +147,18 @@ app.include_router(
     tags=["Inventory"],
 )
 
+# 기존 개발용 재고 상태 API
+app.include_router(inventory.router, prefix="/api/inventory", tags=["Inventory"])
+
 # 관리자 및 개발 지원 API
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])
 app.include_router(db.router, prefix="/api/db", tags=["Database"])
 app.include_router(mock.router, prefix="/api/mock", tags=["Mock"])
-app.include_router(
-    notifications.router,
-    prefix="/api/v1/notifications",
-    tags=["Notifications"],
-)
+app.include_router(notifications.router, prefix="/api/v1/notifications", tags=["Notifications"],)
 
 # 자동 발주 추천 Agent 임시 호출 api
-app.include_router(
-    restock.router,
-    prefix="/api/v1/admin/restock",
-    tags=["Admin Restock"],
-)
+app.include_router(restock.router, prefix="/api/v1/admin/restock", tags=["Admin Restock"],)
+
 
 
 @app.get("/")

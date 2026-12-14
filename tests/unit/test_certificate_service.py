@@ -14,7 +14,7 @@ from app.models.wms import (
     InspectionMode,
     ReturnJob,
 )
-from app.domains.books.certificate_service import (
+from app.services.certificate_service import (
     extract_report_summary,
     get_certificate_by_token,
 )
@@ -44,7 +44,8 @@ class _CertificateSession:
     ("final_report", "expected"),
     [
         (
-            '{"message": "경미한 모서리 찍힘이 있습니다.", "result": "INSPECTION_COMPLETED"}',
+            '{"message": "경미한 모서리 찍힘이 있습니다.", '
+            '"result": "INSPECTION_COMPLETED"}',
             "경미한 모서리 찍힘이 있습니다.",
         ),
         (
