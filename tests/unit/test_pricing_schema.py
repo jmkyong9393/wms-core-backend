@@ -1,4 +1,4 @@
-from app.domains.pricing.schemas.pricing import (
+from app.schemas.pricing import (
     DynamicPricingContextResponse,
     DynamicPricingResultRequest,
     DynamicPricingResultResponse,

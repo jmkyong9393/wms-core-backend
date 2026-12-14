@@ -9,16 +9,8 @@ spec:
   minReplicaCount: 1
   maxReplicaCount: 20
   triggers:
-  # 기본 큐
   - type: redis
     metadata:
       address: redis-master.wms.svc.cluster.local:6379
       listName: celery
-      listLength: "5"
-  # AI 검수 큐. process_inspection·process_wms_action은 celery_app.py의
-  # task_routes에 따라 inspection 큐로 들어가므로 이 큐 적체도 함께 감시한다.
-  - type: redis
-    metadata:
-      address: redis-master.wms.svc.cluster.local:6379
-      listName: inspection
       listLength: "5"
